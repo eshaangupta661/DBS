@@ -1,0 +1,1461 @@
+# 💻 LAB NO.: 1
+
+**Date:**
+**INTRODUCTION TO SQL**
+
+## LAB EXERCISES WITH SOLUTIONS
+
+---
+
+### **1. Create a table EMPLOYEE with columns, emp\_no, emp\_name, emp\_address.**
+
+```sql
+CREATE TABLE EMPLOYEE (
+    emp_no NUMBER(5),
+    emp_name VARCHAR(30),
+    emp_address VARCHAR(50)
+);
+```
+
+---
+
+### **2. Insert information for five employees.**
+
+```sql
+INSERT INTO EMPLOYEE VALUES (101, 'Rahul', 'Manipal');
+INSERT INTO EMPLOYEE VALUES (102, 'Asha', 'Mangalore');
+INSERT INTO EMPLOYEE VALUES (103, 'Kiran', 'Bangalore');
+INSERT INTO EMPLOYEE VALUES (104, 'Meena', 'Manipal');
+INSERT INTO EMPLOYEE VALUES (105, 'Ravi', 'Mangalore');
+```
+
+---
+
+### **3. Display the names of all employees.**
+
+```sql
+SELECT emp_name FROM EMPLOYEE;
+```
+
+---
+
+### **4. Display all employees from ‘MANIPAL’.**
+
+```sql
+SELECT * FROM EMPLOYEE
+WHERE emp_address = 'Manipal';
+```
+
+---
+
+### **5. Add a new column named salary to employee table.**
+
+```sql
+ALTER TABLE EMPLOYEE ADD (salary NUMBER(10,2));
+```
+
+---
+
+### **6. Assign salary values for all employees.**
+
+```sql
+UPDATE EMPLOYEE SET salary = 30000 WHERE emp_no = 101;
+UPDATE EMPLOYEE SET salary = 25000 WHERE emp_no = 102;
+UPDATE EMPLOYEE SET salary = 40000 WHERE emp_no = 103;
+UPDATE EMPLOYEE SET salary = 35000 WHERE emp_no = 104;
+UPDATE EMPLOYEE SET salary = 28000 WHERE emp_no = 105;
+```
+
+---
+
+### **7. View the structure of the EMPLOYEE table using ‘Describe’ command.**
+
+```sql
+DESC EMPLOYEE;
+```
+
+---
+
+### **8. Delete all employees from ‘MANGALORE’.**
+
+```sql
+DELETE FROM EMPLOYEE
+WHERE emp_address = 'Mangalore';
+```
+
+---
+
+### **9. Rename the EMPLOYEE table to EMPLOYEE1.**
+
+```sql
+RENAME EMPLOYEE TO EMPLOYEE1;
+```
+
+---
+
+### **10. Drop the table EMPLOYEE1.**
+
+```sql
+DROP TABLE EMPLOYEE1;
+```
+
+---
+
+Nice 👍 This is a **big lab exercise sheet (Lab 2)**, so I’ll prepare it in the **same format as Lab 1**:
+
+* Keep **questions + SQL answers together**.
+* Organize solutions under **constraints, retrieving, built-in functions, and date operations**.
+* Provide **sample queries** (generic and correct in Oracle/SQL standard).
+
+---
+
+# 💻 LAB NO.: 2
+
+**Date:**
+**INTEGRITY CONSTRAINTS IN SQL**
+
+---
+
+## LAB EXERCISES WITH SOLUTIONS
+
+---
+
+### **1. Create Employee table with constraints**
+
+* EmpNo → Primary key
+* EmpName, Gender, Salary, Address → NOT NULL
+* Gender → only `'M'` or `'F'`
+
+```sql
+CREATE TABLE Employee (
+    EmpNo NUMBER(5) PRIMARY KEY,
+    EmpName VARCHAR(30) NOT NULL,
+    Gender CHAR(1) CHECK (Gender IN ('M','F')) NOT NULL,
+    Salary NUMBER(10,2) NOT NULL,
+    Address VARCHAR(50) NOT NULL,
+    DNo NUMBER(5)
+);
+```
+
+---
+
+### **2. Create Department table with constraints**
+
+* DeptNo → Primary key
+* DeptName → Candidate key (UNIQUE)
+
+```sql
+CREATE TABLE Department (
+    DeptNo NUMBER(5) PRIMARY KEY,
+    DeptName VARCHAR(30) UNIQUE,
+    Location VARCHAR(30)
+);
+```
+
+---
+
+### **3. Make DNo in Employee as foreign key referencing DeptNo**
+
+```sql
+ALTER TABLE Employee
+ADD CONSTRAINT fk_emp_dept FOREIGN KEY (DNo) REFERENCES Department(DeptNo);
+```
+
+---
+
+### **4. Insert tuples into Employee and Department (valid values)**
+
+```sql
+INSERT INTO Department VALUES (10, 'CSE', 'Block A');
+INSERT INTO Department VALUES (20, 'ECE', 'Block B');
+INSERT INTO Department VALUES (30, 'MECH', 'Block C');
+
+INSERT INTO Employee VALUES (101, 'Rahul', 'M', 35000, 'Manipal', 10);
+INSERT INTO Employee VALUES (102, 'Meena', 'F', 40000, 'Mangalore', 20);
+INSERT INTO Employee VALUES (103, 'Asha', 'F', 30000, 'Bangalore', 30);
+```
+
+---
+
+### **5. Try inserting tuples violating constraints (will fail)**
+
+```sql
+-- NULL value not allowed
+INSERT INTO Employee (EmpNo, EmpName, Gender, Salary, Address, DNo)
+VALUES (104, NULL, 'M', 25000, 'Udupi', 10);
+
+-- Gender not in (M,F)
+INSERT INTO Employee VALUES (105, 'Krish', 'X', 20000, 'Bangalore', 10);
+
+-- Duplicate DeptName not allowed
+INSERT INTO Department VALUES (40, 'CSE', 'Block D');
+```
+
+---
+
+### **6. Try to modify/delete violating constraints**
+
+```sql
+-- This will fail if Employee rows exist with DNo=10
+DELETE FROM Department WHERE DeptNo=10;
+```
+
+---
+
+### **7. Modify foreign key with ON DELETE CASCADE**
+
+```sql
+ALTER TABLE Employee DROP CONSTRAINT fk_emp_dept;
+
+ALTER TABLE Employee
+ADD CONSTRAINT fk_emp_dept FOREIGN KEY (DNo) REFERENCES Department(DeptNo) ON DELETE CASCADE;
+```
+
+---
+
+### **8. Create named constraint for default salary**
+
+```sql
+ALTER TABLE Employee
+MODIFY Salary DEFAULT 10000 CONSTRAINT default_sal;
+
+-- Test
+INSERT INTO Employee (EmpNo, EmpName, Gender, Address, DNo)
+VALUES (106, 'Vivek', 'M', 'Udupi', 20);
+```
+
+---
+
+## University Database Queries
+
+---
+
+### **9. List all Students with names and department names.**
+
+```sql
+SELECT name, dept_name FROM Student;
+```
+
+---
+
+### **10. List all instructors in CSE department.**
+
+```sql
+SELECT * FROM Instructor WHERE dept_name = 'CSE';
+```
+
+---
+
+### **11. Find courses in CSE department with 3 credits.**
+
+```sql
+SELECT title FROM Course WHERE dept_name = 'CSE' AND credits = 3;
+```
+
+---
+
+### **12. Courses taken by student ID 12345.**
+
+```sql
+SELECT T.course_id, C.title
+FROM Takes T, Course C
+WHERE T.ID = 12345 AND T.course_id = C.course_id;
+```
+
+---
+
+### **13. Instructors with salary between 40000 and 90000.**
+
+```sql
+SELECT name, salary FROM Instructor
+WHERE salary BETWEEN 40000 AND 90000;
+```
+
+---
+
+### **14. Instructors who never taught a course.**
+
+```sql
+SELECT ID FROM Instructor
+WHERE ID NOT IN (SELECT ID FROM Teaches);
+```
+
+---
+
+### **15. Students, courses, year for classes in room 303.**
+
+```sql
+SELECT S.name, C.title, Sec.year
+FROM Student S, Takes T, Section Sec, Course C
+WHERE S.ID = T.ID 
+AND T.course_id = Sec.course_id 
+AND Sec.room_number = 303 
+AND C.course_id = Sec.course_id;
+```
+
+---
+
+### **16. Students in 2015 with course title as c-name.**
+
+```sql
+SELECT S.name, T.course_id, C.title AS c_name
+FROM Student S, Takes T, Course C
+WHERE S.ID = T.ID AND T.course_id = C.course_id AND T.year = 2015;
+```
+
+---
+
+### **17. Instructors whose salary > salary of at least one CSE instructor.**
+
+```sql
+SELECT I.name, I.salary AS inst_salary
+FROM Instructor I
+WHERE I.salary > ANY (SELECT salary FROM Instructor WHERE dept_name='CSE');
+```
+
+---
+
+### **18. Instructors whose dept name includes 'ch'.**
+
+```sql
+SELECT name FROM Instructor
+WHERE dept_name LIKE '%ch%';
+```
+
+---
+
+## Built-in Function Queries
+
+---
+
+### **19. Student names with length.**
+
+```sql
+SELECT name, LENGTH(name) FROM Student;
+```
+
+---
+
+### **20. Dept names and 3 characters from 3rd position.**
+
+```sql
+SELECT dept_name, SUBSTR(dept_name, 3, 3) FROM Department;
+```
+
+---
+
+### **21. Instructor names in uppercase.**
+
+```sql
+SELECT UPPER(name) FROM Instructor;
+```
+
+---
+
+### **22. Replace NULL with 0 in salary.**
+
+```sql
+SELECT NVL(salary,0) FROM Instructor;
+```
+
+---
+
+### **23. Salary and salary/3 rounded to nearest hundred.**
+
+```sql
+SELECT salary, ROUND(salary/3, -2) FROM Instructor;
+```
+
+---
+
+## Date Functions (Employee with DOB column)
+
+```sql
+ALTER TABLE Employee ADD (DOB DATE);
+```
+
+---
+
+### **24. Birth date in different formats.**
+
+```sql
+SELECT TO_CHAR(DOB,'DD-MON-YYYY') FROM Employee;
+SELECT TO_CHAR(DOB,'DD-MON-YY') FROM Employee;
+SELECT TO_CHAR(DOB,'DD-MM-YY') FROM Employee;
+```
+
+---
+
+### **25. Employee names and birth year.**
+
+```sql
+SELECT EmpName, TO_CHAR(DOB,'YYYY') AS YEAR FROM Employee;
+SELECT EmpName, TO_CHAR(DOB,'Year') FROM Employee;
+SELECT EmpName, TO_CHAR(DOB,'year') FROM Employee;
+```
+
+---
+
+### **26. Employee names and day of week.**
+
+```sql
+SELECT EmpName, TO_CHAR(DOB,'DAY') FROM Employee;
+SELECT EmpName, TO_CHAR(DOB,'Day') FROM Employee;
+```
+
+---
+
+### **27. Employee names and birth month.**
+
+```sql
+SELECT EmpName, TO_CHAR(DOB,'MONTH') FROM Employee;
+SELECT EmpName, TO_CHAR(DOB,'Month') FROM Employee;
+```
+
+---
+
+### **28. Last day of month and day of week for Mr. X.**
+
+```sql
+SELECT LAST_DAY(DOB), TO_CHAR(LAST_DAY(DOB),'DAY')
+FROM Employee WHERE EmpName='X';
+```
+
+---
+
+### **29. Age of employees.**
+
+```sql
+SELECT EmpName, FLOOR(MONTHS_BETWEEN(SYSDATE,DOB)/12) AS Age FROM Employee;
+```
+
+---
+
+### **30. Saturday following 60th birthday.**
+
+```sql
+SELECT EmpName, NEXT_DAY(ADD_MONTHS(DOB,60*12),'SATURDAY')
+FROM Employee;
+```
+
+---
+
+### **31. Employees born in year X.**
+
+```sql
+SELECT EmpName FROM Employee
+WHERE TO_CHAR(DOB,'YYYY')=&X;
+```
+
+---
+
+### **32. Employees born between years X and Y.**
+
+```sql
+SELECT EmpName FROM Employee
+WHERE TO_CHAR(DOB,'YYYY') BETWEEN &X AND &Y;
+```
+
+---
+
+### **33. Employees retiring in year X (assuming retirement at 60).**
+
+```sql
+SELECT EmpName FROM Employee
+WHERE TO_CHAR(ADD_MONTHS(DOB,60*12),'YYYY')=&X;
+```
+
+---
+
+## Additional Exercises
+
+---
+
+### **1. Salary must be > 5000.**
+
+```sql
+ALTER TABLE Employee ADD CONSTRAINT chk_sal CHECK (Salary > 5000);
+```
+
+---
+
+### **2. Find quarter of year.**
+
+```sql
+SELECT TO_CHAR(SYSDATE,'Q') FROM dual;
+```
+
+---
+
+### **3. Convert seconds to HH\:MM\:SS.**
+
+```sql
+SELECT (seconds/3600)||':'||MOD(seconds,3600)/60||':'||MOD(seconds,60)
+AS time_format
+FROM (SELECT 3671 AS seconds FROM dual);
+```
+
+---
+
+### **4. Week of the year.**
+
+```sql
+SELECT TO_CHAR(SYSDATE,'WW') FROM dual;
+```
+
+---
+
+### **5. Department names with instructor (no duplicates).**
+
+```sql
+SELECT DISTINCT dept_name FROM Instructor;
+```
+
+---
+
+### **6. Instructor names with courses taught.**
+
+```sql
+SELECT I.name, T.course_id
+FROM Instructor I, Teaches T
+WHERE I.ID = T.ID;
+```
+
+---
+
+### **7. All instructors with courses they taught.**
+
+```sql
+SELECT I.ID, I.name, T.course_id
+FROM Instructor I LEFT JOIN Teaches T
+ON I.ID = T.ID;
+```
+
+---
+
+### **8. Students with advisor and course count.**
+
+```sql
+SELECT S.name, S.dept_name, I.name AS advisor_name, COUNT(T.course_id) AS course_count
+FROM Student S, Advisor A, Instructor I, Takes T
+WHERE S.ID=A.s_id AND A.i_id=I.ID AND S.ID=T.ID
+GROUP BY S.name, S.dept_name, I.name;
+```
+
+---
+
+✅ Done!
+This is the **full solved Lab 2 sheet** (questions + SQL answers).
+
+Do you also want me to **combine Lab 1 + Lab 2 into a single compiled record file (like .docx or .pdf)** for direct submission?
+
+
+Perfect 👍 Now we’re at **LAB 3: INTERMEDIATE SQL**.
+This lab is mostly about **set operations, nested queries, subqueries, and views** using the **University database schema**.
+
+I’ll give you **questions + answers in SQL** (like we did for Lab 1 & 2).
+
+---
+
+# 💻 LAB NO.: 3
+
+**Date:**
+**INTERMEDIATE SQL**
+
+---
+
+## LAB EXERCISES WITH SOLUTIONS
+
+---
+
+### **Set Operations**
+
+**1. Find courses that ran in Fall 2009 or in Spring 2010**
+
+```sql
+SELECT course_id FROM Section WHERE semester = 'Fall' AND year = 2009
+UNION
+SELECT course_id FROM Section WHERE semester = 'Spring' AND year = 2010;
+```
+
+👉 Use `UNION ALL` instead of `UNION` to retain duplicates.
+
+---
+
+**2. Find courses that ran in Fall 2009 and in Spring 2010**
+
+```sql
+SELECT course_id FROM Section WHERE semester = 'Fall' AND year = 2009
+INTERSECT
+SELECT course_id FROM Section WHERE semester = 'Spring' AND year = 2010;
+```
+
+👉 Use `INTERSECT ALL` for duplicates.
+
+---
+
+**3. Find courses that ran in Fall 2009 but not in Spring 2010**
+
+```sql
+SELECT course_id FROM Section WHERE semester = 'Fall' AND year = 2009
+MINUS
+SELECT course_id FROM Section WHERE semester = 'Spring' AND year = 2010;
+```
+
+---
+
+### **Null Values**
+
+**4. Find the name of the course for which none of the students registered.**
+
+```sql
+SELECT C.title
+FROM Course C
+WHERE C.course_id NOT IN (SELECT T.course_id FROM Takes T);
+```
+
+---
+
+### **Nested Subqueries – Set Membership**
+
+**5. Find courses offered in Fall 2009 and in Spring 2010.**
+
+```sql
+SELECT course_id
+FROM Section
+WHERE semester = 'Fall' AND year = 2009
+AND course_id IN (
+    SELECT course_id FROM Section WHERE semester = 'Spring' AND year = 2010
+);
+```
+
+---
+
+**6. Total number of students who have taken course taught by instructor 10101.**
+
+```sql
+SELECT COUNT(DISTINCT T.ID) AS total_students
+FROM Takes T
+WHERE T.course_id IN (
+    SELECT S.course_id
+    FROM Section S
+    WHERE S.course_id = T.course_id AND S.year = T.year
+      AND S.semester = T.semester AND S.ID = 10101
+);
+```
+
+---
+
+**7. Find courses offered in Fall 2009 but not in Spring 2010.**
+
+```sql
+SELECT course_id
+FROM Section
+WHERE semester = 'Fall' AND year = 2009
+AND course_id NOT IN (
+    SELECT course_id FROM Section WHERE semester = 'Spring' AND year = 2010
+);
+```
+
+---
+
+**8. Find names of students whose name is same as instructor’s name.**
+
+```sql
+SELECT S.name
+FROM Student S
+WHERE S.name IN (SELECT I.name FROM Instructor I);
+```
+
+---
+
+### **Set Comparison (>= SOME / ALL)**
+
+**9. Instructors with salary > some Biology instructor.**
+
+```sql
+SELECT name
+FROM Instructor
+WHERE salary > SOME (SELECT salary FROM Instructor WHERE dept_name='Biology');
+```
+
+---
+
+**10. Instructors with salary > all Biology instructors.**
+
+```sql
+SELECT name
+FROM Instructor
+WHERE salary > ALL (SELECT salary FROM Instructor WHERE dept_name='Biology');
+```
+
+---
+
+**11. Departments with highest avg salary.**
+
+```sql
+SELECT dept_name
+FROM Instructor
+GROUP BY dept_name
+HAVING AVG(salary) >= ALL (
+    SELECT AVG(salary) FROM Instructor GROUP BY dept_name
+);
+```
+
+---
+
+**12. Departments whose budget < avg salary of all instructors.**
+
+```sql
+SELECT dept_name
+FROM Department
+WHERE budget < (SELECT AVG(salary) FROM Instructor);
+```
+
+---
+
+### **Test for Empty Relations (EXISTS / NOT EXISTS)**
+
+**13. Courses taught in both Fall 2009 and Spring 2010.**
+
+```sql
+SELECT course_id
+FROM Section S
+WHERE semester='Fall' AND year=2009
+AND EXISTS (
+   SELECT * FROM Section S2
+   WHERE S2.course_id=S.course_id AND S2.semester='Spring' AND S2.year=2010
+);
+```
+
+---
+
+**14. Students who have taken ALL courses in Biology.**
+
+```sql
+SELECT S.ID, S.name
+FROM Student S
+WHERE NOT EXISTS (
+    (SELECT course_id FROM Course WHERE dept_name='Biology')
+    MINUS
+    (SELECT T.course_id FROM Takes T WHERE T.ID=S.ID)
+);
+```
+
+---
+
+### **Test for Absence of Duplicate Tuples**
+
+**15. Courses offered at most once in 2009.**
+
+```sql
+SELECT course_id
+FROM Section
+WHERE year=2009
+GROUP BY course_id
+HAVING COUNT(*) <= 1;
+```
+
+---
+
+**16. Students who opted at least 2 courses in CSE.**
+
+```sql
+SELECT T.ID
+FROM Takes T, Course C
+WHERE T.course_id=C.course_id AND C.dept_name='CSE'
+GROUP BY T.ID
+HAVING COUNT(DISTINCT T.course_id) >= 2;
+```
+
+---
+
+### **Subqueries in FROM Clause**
+
+**17. Avg salary of departments where avg salary > 42000.**
+
+```sql
+SELECT dept_name, avg_sal
+FROM (
+    SELECT dept_name, AVG(salary) AS avg_sal
+    FROM Instructor
+    GROUP BY dept_name
+) DeptAvg
+WHERE avg_sal > 42000;
+```
+
+---
+
+### **Views**
+
+**18. View all\_courses (Physics, Fall 2009).**
+
+```sql
+CREATE VIEW all_courses AS
+SELECT course_id, building, room_number
+FROM Section
+WHERE dept_name='Physics' AND semester='Fall' AND year=2009;
+```
+
+---
+
+**19. Select from all\_courses view.**
+
+```sql
+SELECT * FROM all_courses;
+```
+
+---
+
+**20. View department\_total\_salary.**
+
+```sql
+CREATE VIEW department_total_salary AS
+SELECT dept_name, SUM(salary) AS total_salary
+FROM Instructor
+GROUP BY dept_name;
+```
+
+---
+
+## Additional Exercises
+
+**1. Names of all departments with instructor (remove duplicates).**
+
+```sql
+SELECT DISTINCT dept_name FROM Instructor;
+```
+
+---
+
+**2. Instructors who taught some course.**
+
+```sql
+SELECT DISTINCT I.name, T.course_id
+FROM Instructor I, Teaches T
+WHERE I.ID = T.ID;
+```
+
+---
+
+**3. All instructors with courses they taught (including those who didn’t teach).**
+
+```sql
+SELECT I.ID, I.name, T.course_id
+FROM Instructor I LEFT JOIN Teaches T
+ON I.ID = T.ID;
+```
+
+---
+
+**4. Students with dept, advisor, and no. of courses registered.**
+
+```sql
+SELECT S.name, S.dept_name, I.name AS advisor_name, COUNT(T.course_id) AS course_count
+FROM Student S, Advisor A, Instructor I, Takes T
+WHERE S.ID=A.s_id AND A.i_id=I.ID AND S.ID=T.ID
+GROUP BY S.name, S.dept_name, I.name;
+```
+
+---
+
+✅ That covers **all 20 lab queries + 4 additional** with answers.
+
+Do you want me to now **combine Lab 1, Lab 2, and Lab 3** into **one compiled lab record (Word/PDF)** so it looks like a ready-to-submit lab file?
+
+
+Perfect 👍 You’ve pasted your **Lab 4: Complex SQL Queries** assignment with questions. I’ll now write the **solutions** in **SQL query format** (based on the University schema you already shared earlier:
+`Student(ID, name, dept-name, tot-cred)`
+`Instructor(ID, name, dept-name, salary)`
+`Course(course-id, title, dept-name, credits)`
+`Takes(ID, course-id, sec-id, semester, year, grade)`
+`Classroom(building, room-number, capacity)`
+`Department(dept-name, building, budget)`
+`Section(course-id, section-id, semester, year, building, room-number, time-slot-id)`
+
+---
+
+lab 4
+## ✅ Solutions
+
+### **Group By**
+
+1. **Find the number of students in each course.**
+
+```sql
+SELECT course_id, COUNT(ID) AS num_students
+FROM Takes
+GROUP BY course_id;
+```
+
+2. **Find those departments where the average number of students are greater than 10.**
+
+```sql
+SELECT dept_name, AVG(tot_cred) AS avg_students
+FROM Student
+GROUP BY dept_name
+HAVING AVG(tot_cred) > 10;
+```
+
+3. **Find the total number of courses in each department.**
+
+```sql
+SELECT dept_name, COUNT(course_id) AS total_courses
+FROM Course
+GROUP BY dept_name;
+```
+
+4. **Find the names and average salaries of all departments whose average salary is greater than 42000.**
+
+```sql
+SELECT dept_name, AVG(salary) AS avg_salary
+FROM Instructor
+GROUP BY dept_name
+HAVING AVG(salary) > 42000;
+```
+
+5. **Find the enrolment of each section that was offered in Spring 2009.**
+
+```sql
+SELECT course_id, sec_id, COUNT(ID) AS enrolment
+FROM Takes
+WHERE semester = 'Spring' AND year = 2009
+GROUP BY course_id, sec_id;
+```
+
+---
+
+### **Ordering (ORDER BY ASC/DESC)**
+
+6. **List all the courses with prerequisite courses, then display course id in increasing order.**
+
+```sql
+SELECT course_id, prereq_id
+FROM Prereq
+ORDER BY course_id ASC;
+```
+
+7. **Display the details of instructors sorting the salary in decreasing order.**
+
+```sql
+SELECT *
+FROM Instructor
+ORDER BY salary DESC;
+```
+
+---
+
+### **Derived Relations**
+
+8. **Find the maximum total salary across the departments.**
+
+```sql
+SELECT MAX(total_salary) AS max_total_salary
+FROM (
+    SELECT dept_name, SUM(salary) AS total_salary
+    FROM Instructor
+    GROUP BY dept_name
+) AS dept_salaries;
+```
+
+9. **Find the average instructors’ salaries of those departments where the average salary is greater than 42000.**
+
+```sql
+SELECT dept_name, AVG(salary) AS avg_salary
+FROM Instructor
+GROUP BY dept_name
+HAVING AVG(salary) > 42000;
+```
+
+10. **Find the sections that had the maximum enrolment in Spring 2010.**
+
+```sql
+SELECT course_id, sec_id, COUNT(ID) AS enrolment
+FROM Takes
+WHERE semester = 'Spring' AND year = 2010
+GROUP BY course_id, sec_id
+HAVING COUNT(ID) = (
+    SELECT MAX(enrol_count)
+    FROM (
+        SELECT COUNT(ID) AS enrol_count
+        FROM Takes
+        WHERE semester = 'Spring' AND year = 2010
+        GROUP BY course_id, sec_id
+    ) AS sub
+);
+```
+
+11. **Find the names of all instructors who teach all students that belong to ‘CSE’ department.**
+
+```sql
+SELECT DISTINCT I.name
+FROM Instructor I
+WHERE NOT EXISTS (
+    SELECT S.ID
+    FROM Student S
+    WHERE S.dept_name = 'CSE'
+    EXCEPT
+    SELECT T.ID
+    FROM Teaches T
+    WHERE T.ID = I.ID
+);
+```
+
+12. **Find the average salary of those departments where the average salary is greater than 50000 and total number of instructors in the department are more than 5.**
+
+```sql
+SELECT dept_name, AVG(salary) AS avg_salary
+FROM Instructor
+GROUP BY dept_name
+HAVING AVG(salary) > 50000 AND COUNT(ID) > 5;
+```
+
+---
+
+### **With Clause**
+
+13. **Find all departments with the maximum budget.**
+
+```sql
+WITH DeptBudget AS (
+    SELECT dept_name, budget
+    FROM Department
+)
+SELECT dept_name
+FROM DeptBudget
+WHERE budget = (SELECT MAX(budget) FROM DeptBudget);
+```
+
+14. **Find all departments where the total salary is greater than the average of the total salary at all departments.**
+
+```sql
+WITH DeptSalary AS (
+    SELECT dept_name, SUM(salary) AS total_salary
+    FROM Instructor
+    GROUP BY dept_name
+)
+SELECT dept_name
+FROM DeptSalary
+WHERE total_salary > (SELECT AVG(total_salary) FROM DeptSalary);
+```
+
+15. **Find the sections that had the maximum enrolment in Fall 2009.**
+
+```sql
+WITH Enrol AS (
+    SELECT course_id, sec_id, COUNT(ID) AS enrolment
+    FROM Takes
+    WHERE semester = 'Fall' AND year = 2009
+    GROUP BY course_id, sec_id
+)
+SELECT course_id, sec_id
+FROM Enrol
+WHERE enrolment = (SELECT MAX(enrolment) FROM Enrol);
+```
+
+16. **Select the names of those departments where the total credits earned by all the students is greater than the total credits earned by all the students in the Finance Department.**
+
+```sql
+WITH DeptCredits AS (
+    SELECT dept_name, SUM(tot_cred) AS total_credits
+    FROM Student
+    GROUP BY dept_name
+)
+SELECT dept_name
+FROM DeptCredits
+WHERE total_credits > (
+    SELECT total_credits
+    FROM DeptCredits
+    WHERE dept_name = 'Finance'
+);
+```
+
+---
+
+### **Commit, Rollback, Savepoint**
+
+17. **Delete all the instructors of Finance department.**
+
+```sql
+SAVEPOINT S1;
+DELETE FROM Instructor
+WHERE dept_name = 'Finance';
+ROLLBACK TO S1;   -- (before COMMIT, to undo)
+```
+
+18. **Delete all courses in CSE department.**
+
+```sql
+SAVEPOINT S2;
+DELETE FROM Course
+WHERE dept_name = 'CSE';
+ROLLBACK TO S2;
+```
+
+19. **Transfer all the students from CSE department to IT department.**
+
+```sql
+SAVEPOINT S3;
+UPDATE Student
+SET dept_name = 'IT'
+WHERE dept_name = 'CSE';
+ROLLBACK TO S3;
+```
+
+20. **Increase salaries of instructors whose salary is over \$100,000 by 3%, and all others receive a 5% raise.**
+
+```sql
+UPDATE Instructor
+SET salary = CASE
+    WHEN salary > 100000 THEN salary * 1.03
+    ELSE salary * 1.05
+END;
+```
+
+21. **Add all instructors to the student relation with tot\_creds set to 0.**
+
+```sql
+INSERT INTO Student (ID, name, dept_name, tot_cred)
+SELECT ID, name, dept_name, 0
+FROM Instructor;
+```
+
+22. **Delete all instructors whose salary is less than the average salary of instructors.**
+
+```sql
+DELETE FROM Instructor
+WHERE salary < (SELECT AVG(salary) FROM Instructor);
+```
+
+---
+
+### **Additional Exercise**
+
+1. **Display lowest paid instructor details under each department.**
+
+```sql
+SELECT dept_name, MIN(salary) AS lowest_salary
+FROM Instructor
+GROUP BY dept_name;
+```
+
+2. **Find the sum of the salaries of all instructors of the ‘CSE’ department, as well as the maximum salary, the minimum salary, and the average salary in this department.**
+
+```sql
+SELECT SUM(salary) AS total_salary,
+       MAX(salary) AS max_salary,
+       MIN(salary) AS min_salary,
+       AVG(salary) AS avg_salary
+FROM Instructor
+WHERE dept_name = 'CSE';
+```
+
+3. **Retrieve the name of each student who registered for all the subjects offered by ‘CSE’ department.**
+
+```sql
+SELECT S.name
+FROM Student S
+WHERE NOT EXISTS (
+    SELECT C.course_id
+    FROM Course C
+    WHERE C.dept_name = 'CSE'
+    EXCEPT
+    SELECT T.course_id
+    FROM Takes T
+    WHERE T.ID = S.ID
+);
+```
+
+---
+
+👉 Do you want me to **make a Word document (Q → A format)** with these queries properly formatted (like your Lab 1–3 solutions), so you can submit directly?
+
+Great 👍 You’ve shared the ER diagram (classic **Company database schema**) and a set of SQL queries to implement on it. I’ll write the **SQL queries** step by step according to the schema shown in your screenshot.
+
+---
+
+lab 4
+
+### Schema (based on ER diagram):
+
+* **EMPLOYEE**(`Ssn`, `Fname`, `Minit`, `Lname`, `Bdate`, `Address`, `Sex`, `Salary`, `Super_ssn`, `Dno`)
+* **DEPARTMENT**(`Dname`, `Dnumber`, `Mgr_ssn`, `Mgr_start_date`)
+* **DEPT\_LOCATIONS**(`Dnumber`, `Dlocation`)
+* **PROJECT**(`Pname`, `Pnumber`, `Plocation`, `Dnum`)
+* **WORKS\_ON**(`Essn`, `Pno`, `Hours`)
+* **DEPENDENT**(`Essn`, `Dependent_name`, `Sex`, `Bdate`, `Relationship`)
+
+---
+
+## Queries
+
+### 1. Retrieve the birth date and address of the employee(s) named ‘John B. Smith’.
+
+```sql
+SELECT Bdate, Address
+FROM EMPLOYEE
+WHERE Fname='John' AND Minit='B' AND Lname='Smith';
+```
+
+Retrieve the name and address of employees who work for the ‘Research’ department:
+
+```sql
+SELECT E.Fname, E.Lname, E.Address
+FROM EMPLOYEE E, DEPARTMENT D
+WHERE E.Dno = D.Dnumber AND D.Dname='Research';
+```
+
+---
+
+### 2. Projects in Stanford with manager info
+
+```sql
+SELECT P.Pnumber, P.Dnum, E.Lname, E.Address, E.Bdate
+FROM PROJECT P, DEPARTMENT D, EMPLOYEE E
+WHERE P.Plocation='Stanford'
+  AND P.Dnum=D.Dnumber
+  AND D.Mgr_ssn=E.Ssn;
+```
+
+---
+
+### 3. All distinct salaries
+
+```sql
+SELECT DISTINCT Salary
+FROM EMPLOYEE;
+```
+
+---
+
+### 4. Employee + Supervisor names
+
+```sql
+SELECT E.Fname AS Emp_Fname, E.Lname AS Emp_Lname,
+       S.Fname AS Sup_Fname, S.Lname AS Sup_Lname
+FROM EMPLOYEE E LEFT JOIN EMPLOYEE S
+ON E.Super_ssn = S.Ssn;
+```
+
+---
+
+### 5. Projects involving employee Smith
+
+```sql
+SELECT DISTINCT P.Pnumber
+FROM PROJECT P
+WHERE P.Pnumber IN (
+    SELECT W.Pno
+    FROM WORKS_ON W, EMPLOYEE E
+    WHERE W.Essn=E.Ssn AND E.Lname='Smith'
+)
+OR P.Dnum IN (
+    SELECT D.Dnumber
+    FROM DEPARTMENT D, EMPLOYEE E
+    WHERE D.Mgr_ssn=E.Ssn AND E.Lname='Smith'
+);
+```
+
+---
+
+### 6. Employees in Houston, Texas
+
+```sql
+SELECT *
+FROM EMPLOYEE
+WHERE Address LIKE '%Houston, TX%';
+```
+
+---
+
+### 7. Salary raise for ProductX employees
+
+```sql
+SELECT E.Fname, E.Lname, E.Salary*1.1 AS New_Salary
+FROM EMPLOYEE E, WORKS_ON W, PROJECT P
+WHERE E.Ssn=W.Essn AND W.Pno=P.Pnumber AND P.Pname='ProductX';
+```
+
+---
+
+### 8. Dept 5 employees with salary between 30k and 40k
+
+```sql
+SELECT Fname, Lname, Salary
+FROM EMPLOYEE
+WHERE Dno=5 AND Salary BETWEEN 30000 AND 40000;
+```
+
+---
+
+### 9. Employees + projects ordered by dept, lname, fname
+
+```sql
+SELECT D.Dname, E.Lname, E.Fname, P.Pname
+FROM EMPLOYEE E
+JOIN DEPARTMENT D ON E.Dno=D.Dnumber
+JOIN WORKS_ON W ON E.Ssn=W.Essn
+JOIN PROJECT P ON W.Pno=P.Pnumber
+ORDER BY D.Dname, E.Lname, E.Fname;
+```
+
+---
+
+### 10. Employees without supervisors
+
+```sql
+SELECT Fname, Lname
+FROM EMPLOYEE
+WHERE Super_ssn IS NULL;
+```
+
+---
+
+### 11. Employee with dependent same fname & sex
+
+```sql
+SELECT E.Fname, E.Lname
+FROM EMPLOYEE E, DEPENDENT D
+WHERE E.Ssn=D.Essn
+  AND E.Sex=D.Sex
+  AND E.Fname=D.Dependent_name;
+```
+
+---
+
+### 12. Employees with no dependents
+
+```sql
+SELECT Fname, Lname
+FROM EMPLOYEE
+WHERE Ssn NOT IN (SELECT Essn FROM DEPENDENT);
+```
+
+---
+
+### 13. Managers with at least one dependent
+
+```sql
+SELECT DISTINCT E.Fname, E.Lname
+FROM EMPLOYEE E, DEPARTMENT D
+WHERE E.Ssn=D.Mgr_ssn
+AND E.Ssn IN (SELECT Essn FROM DEPENDENT);
+```
+
+---
+
+### 14. SSNs of employees working on projects 1, 2, or 3
+
+```sql
+SELECT DISTINCT Essn
+FROM WORKS_ON
+WHERE Pno IN (1,2,3);
+```
+
+---
+
+### 15. Salary statistics
+
+```sql
+SELECT SUM(Salary) AS Total_Salary,
+       MAX(Salary) AS Max_Salary,
+       MIN(Salary) AS Min_Salary,
+       AVG(Salary) AS Avg_Salary
+FROM EMPLOYEE;
+```
+
+---
+
+### 16. Salary statistics for Research department
+
+```sql
+SELECT SUM(E.Salary) AS Total_Salary,
+       MAX(E.Salary) AS Max_Salary,
+       MIN(E.Salary) AS Min_Salary,
+       AVG(E.Salary) AS Avg_Salary
+FROM EMPLOYEE E, DEPARTMENT D
+WHERE E.Dno=D.Dnumber AND D.Dname='Research';
+```
+
+---
+
+### 17. Project employee count
+
+```sql
+SELECT P.Pnumber, P.Pname, COUNT(W.Essn) AS Num_Employees
+FROM PROJECT P LEFT JOIN WORKS_ON W ON P.Pnumber=W.Pno
+GROUP BY P.Pnumber, P.Pname;
+```
+
+---
+
+### 18. Projects with more than 2 employees
+
+```sql
+SELECT P.Pnumber, P.Pname, COUNT(W.Essn) AS Num_Employees
+FROM PROJECT P JOIN WORKS_ON W ON P.Pnumber=W.Pno
+GROUP BY P.Pnumber, P.Pname
+HAVING COUNT(W.Essn) > 2;
+```
+
+---
+
+### 19. Departments with >5 employees earning >40k
+
+```sql
+SELECT D.Dnumber, COUNT(E.Ssn) AS Num_Employees
+FROM DEPARTMENT D JOIN EMPLOYEE E ON D.Dnumber=E.Dno
+WHERE E.Salary > 40000
+GROUP BY D.Dnumber
+HAVING COUNT(E.Ssn) > 5;
+```
+
+---
+
+## ADDITIONAL EXERCISES
+
+### A1. Employees working on all projects of Dept 5
+
+```sql
+SELECT E.Fname, E.Lname
+FROM EMPLOYEE E
+WHERE NOT EXISTS (
+    SELECT P.Pnumber
+    FROM PROJECT P
+    WHERE P.Dnum=5
+    AND P.Pnumber NOT IN (
+        SELECT W.Pno
+        FROM WORKS_ON W
+        WHERE W.Essn=E.Ssn
+    )
+);
+```
+
+### A2. Employees with salary higher than some in Research dept
+
+```sql
+SELECT DISTINCT E.Fname, E.Lname
+FROM EMPLOYEE E
+WHERE E.Salary > SOME (
+    SELECT E2.Salary
+    FROM EMPLOYEE E2, DEPARTMENT D
+    WHERE E2.Dno=D.Dnumber AND D.Dname='Research'
+);
+```
+
+### A3. Distinct employees worked on ProductX
+
+```sql
+SELECT COUNT(DISTINCT W.Essn) AS Num_Employees
+FROM WORKS_ON W, PROJECT P
+WHERE W.Pno=P.Pnumber AND P.Pname='ProductX';
+```
+
+---
+
+✨ These cover **all 19 + additional exercises** from your lab sheet.
+
+Do you also want me to **compile them all into one file (SQL script .sql)** so you can run directly in Oracle/MySQL?
+
+
+
